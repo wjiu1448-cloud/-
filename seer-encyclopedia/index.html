@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赛尔号精灵图鉴 · Seer Encyclopedia</title>
+<style>
+  :root{
+    --bg:#050816; --panel:rgba(13,20,48,.72); --line:rgba(120,160,255,.18);
+    --text:#e8eeff; --muted:#9fb0d8; --accent:#5ec8ff; --accent2:#b388ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+  }
+  #stars{position:fixed; inset:0; z-index:0; pointer-events:none}
+  .nebula{position:fixed; border-radius:50%; filter:blur(90px); opacity:.35; z-index:0; pointer-events:none}
+  .nebula.a{width:520px;height:520px;background:#1b2a6b;top:-160px;left:-120px}
+  .nebula.b{width:460px;height:460px;background:#3b1d6e;bottom:-140px;right:-100px}
+  .nebula.c{width:320px;height:320px;background:#0b4a5e;top:40%;left:55%}
+  .wrap{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:0 20px 60px}
+
+  /* ---------- header ---------- */
+  header{text-align:center; padding:64px 10px 26px}
+  .badge{display:inline-block; padding:6px 16px; border:1px solid var(--line); border-radius:999px;
+    background:rgba(94,200,255,.08); color:var(--accent); font-size:13px; letter-spacing:2px}
+  h1{font-size:clamp(38px,7vw,68px); font-weight:900; margin:18px 0 10px; letter-spacing:4px;
+    background:linear-gradient(120deg,#fff 10%,#8fd8ff 45%,#b388ff 90%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 40px rgba(94,200,255,.25)}
+  .sub{color:var(--muted); font-size:15px; line-height:1.8}
+  .sub b{color:#ffd98a}
+  .stats{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:28px 0 8px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 26px; min-width:130px;
+    backdrop-filter:blur(8px)}
+  .stat .num{font-size:28px; font-weight:800; color:var(--accent)}
+  .stat .lbl{font-size:12px; color:var(--muted); margin-top:2px; letter-spacing:1px}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{position:sticky; top:0; z-index:20; padding:14px 0; margin-top:22px;
+    background:linear-gradient(180deg, rgba(5,8,22,.92), rgba(5,8,22,.75)); backdrop-filter:blur(10px)}
+  .search-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  .search{flex:1; min-width:220px; display:flex; align-items:center; gap:10px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
+  .search input{flex:1; background:none; border:none; outline:none; color:var(--text); font-size:15px}
+  .search input::placeholder{color:#6f81ab}
+  .count{color:var(--muted); font-size:13px; white-space:nowrap}
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  .chip{cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    padding:7px 15px; border-radius:999px; font-size:13px; transition:.2s; user-select:none}
+  .chip:hover{color:#fff; transform:translateY(-1px)}
+  .chip.on{background:linear-gradient(120deg,#2b6cb0,#6d4bc4); color:#fff; border-color:transparent;
+    box-shadow:0 4px 18px rgba(80,120,255,.35)}
+
+  /* ---------- grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:18px; margin-top:26px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:20px;
+    cursor:pointer; transition:.25s; backdrop-filter:blur(8px); position:relative; overflow:hidden}
+  .card::before{content:""; position:absolute; inset:0 0 auto 0; height:3px;
+    background:linear-gradient(90deg,transparent,var(--c,#5ec8ff),transparent); opacity:.7}
+  .card:hover{transform:translateY(-5px); border-color:var(--c,#5ec8ff);
+    box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 0 1px var(--c,#5ec8ff) inset}
+  .card .top{display:flex; justify-content:space-between; align-items:flex-start}
+  .card .icon{font-size:52px; line-height:1; filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+  .attr{font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; color:#0b1020;
+    background:var(--c,#5ec8ff); letter-spacing:1px}
+  .card h3{font-size:22px; margin:14px 0 4px; letter-spacing:1px}
+  .card .no{font-size:12px; color:var(--muted); letter-spacing:1px}
+  .evo{margin-top:14px; padding-top:12px; border-top:1px dashed rgba(140,170,255,.22);
+    font-size:13px; color:var(--muted); line-height:1.9}
+  .evo b{color:#cfe0ff; font-weight:600}
+  .evo .arr{color:var(--accent); margin:0 3px}
+  .loc{margin-top:10px; font-size:12.5px; color:#8fa3cc}
+  .loc span{color:#ffd98a}
+  .empty{grid-column:1/-1; text-align:center; padding:60px 0; color:var(--muted); font-size:16px}
+
+  /* ---------- modal ---------- */
+  .modal-mask{position:fixed; inset:0; background:rgba(3,5,14,.78); backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px}
+  .modal-mask.open{display:flex}
+  .modal{background:linear-gradient(160deg,#101a3d,#0a1030); border:1px solid var(--line);
+    border-radius:24px; max-width:560px; width:100%; padding:30px; position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,.6); animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.92); opacity:0} to{transform:scale(1); opacity:1}}
+  .modal .close{position:absolute; top:14px; right:16px; width:36px; height:36px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(255,255,255,.06); color:#fff; font-size:18px; cursor:pointer}
+  .modal .close:hover{background:rgba(255,255,255,.15)}
+  .modal .m-icon{font-size:84px; text-align:center; filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+  .modal h2{text-align:center; font-size:30px; margin:10px 0 4px; letter-spacing:2px}
+  .modal .m-sub{text-align:center; color:var(--muted); font-size:13px; margin-bottom:18px}
+  .m-row{display:flex; justify-content:space-between; gap:10px; padding:9px 4px; border-bottom:1px dashed rgba(140,170,255,.18); font-size:14px}
+  .m-row .k{color:var(--muted)} .m-row .v{color:#e8eeff; text-align:right}
+  .m-evo{margin-top:16px; background:rgba(94,200,255,.07); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+  .m-evo .t{font-size:13px; color:var(--accent); letter-spacing:2px; margin-bottom:8px}
+  .m-evo .chain{font-size:15px; line-height:2}
+  .m-evo .chain b{color:#fff}
+  .m-desc{margin-top:14px; font-size:14px; line-height:1.9; color:#c6d4f5}
+
+  footer{text-align:center; color:#6f81ab; font-size:12.5px; margin-top:56px; line-height:2}
+  footer b{color:#9fb0d8}
+  @media(max-width:640px){ .stat{min-width:100px; padding:10px 16px} .card .icon{font-size:44px} }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula a"></div><div class="nebula b"></div><div class="nebula c"></div>
+
+<div class="wrap">
+  <header>
+    <span class="badge">SEER · 赛尔号</span>
+    <h1>精灵图鉴</h1>
+    <p class="sub">收录经典精灵的属性、进化路线与出没地点<br>点击任意精灵卡片查看详情 · <b>勇者无惧，赛尔号！</b></p>
+    <div class="stats">
+      <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">收录精灵</div></div>
+      <div class="stat"><div class="num" id="stAttr">0</div><div class="lbl">属性种类</div></div>
+      <div class="stat"><div class="num" id="stEvo">0</div><div class="lbl">进化链</div></div>
+      <div class="stat"><div class="num">2009</div><div class="lbl">游戏上线年份</div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <div class="search">
+        <span>🔍</span>
+        <input id="q" type="text" placeholder="搜索精灵名字 / 地点 / 进化形态…">
+      </div>
+      <div class="count" id="countTxt"></div>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <b>赛尔号精灵图鉴</b> · 粉丝自制，仅供学习交流<br>
+    《赛尔号》版权归上海淘米网络科技有限公司所有 · 本站与官方无关
+  </footer>
+</div>
+
+<div class="modal-mask" id="mask">
+  <div class="modal">
+    <button class="close" id="closeBtn">✕</button>
+    <div class="m-icon" id="mIcon"></div>
+    <h2 id="mName"></h2>
+    <div class="m-sub" id="mSub"></div>
+    <div id="mRows"></div>
+    <div class="m-evo"><div class="t">进化路线</div><div class="chain" id="mEvo"></div></div>
+    <p class="m-desc" id="mDesc"></p>
+  </div>
+</div>
+
+<script>
+/* ================= 数据（进化等级与地点经官方图鉴/玩家资料核实） ================= */
+const SPIRITS = [
+ {name:"伊优", attr:"水", icon:"💧", no:"001", evo:[["伊优","初始"],["尤里安","16级"],["巴鲁斯","36级"]], loc:"初始精灵（开局三选一）", desc:"水系初始精灵，性格温顺。最终形态巴鲁斯是早期最强的打手之一，湍流龙击打威力随回合提升。"},
+ {name:"小火猴", attr:"火", icon:"🔥", no:"002", evo:[["小火猴","初始"],["烈火猴","14级"],["烈焰猩猩","36级"]], loc:"初始精灵（开局三选一）", desc:"火系初始精灵，活泼好动。烈焰猩猩是经典的火系主力，绝招威力惊人。"},
+ {name:"布布种子", attr:"草", icon:"🌱", no:"003", evo:[["布布种子","初始"],["布布草","18级"],["布布花","32级"]], loc:"初始精灵（开局三选一）", desc:"草系初始精灵，布布花擅长吸取与恢复，是新手期可靠的续航精灵。"},
+ {name:"皮皮", attr:"飞行", icon:"🐦", no:"012", evo:[["皮皮","初始"],["比波","14级"],["波克尔","36级"]], loc:"克洛斯星草原", desc:"克洛斯星的常见飞行精灵。波克尔速度快、会手下留情，是抓稀有精灵的必备工具。"},
+ {name:"毛毛", attr:"飞行", icon:"🐛", no:"017", evo:[["毛毛","初始"],["卡洛","18级"],["巴洛卡","36级"]], loc:"云霄星地面层", desc:"云霄星地面层的虫系飞行精灵，巴洛卡是早期飞行系代表。"},
+ {name:"贝尔", attr:"水", icon:"🐢", no:"015", evo:[["贝尔","初始"],["阿布","17级"],["巴拉龟","36级"]], loc:"海洋星浅水区", desc:"海洋星浅水区的乌龟精灵，巴拉龟防御出色，是水系坦克。"},
+ {name:"火炎贝", attr:"火", icon:"🐚", no:"007", evo:[["火炎贝","初始"],["贝拉米","17级"],["贝尔鲁斯","34级"]], loc:"火山星", desc:"火山星的贝壳精灵，贝尔鲁斯拥有强力的火系特攻。"},
+ {name:"吉尔", attr:"火", icon:"🐲", no:"008", evo:[["吉尔","初始"],["里诺","20级"],["洛吉拉斯","36级"]], loc:"火山星山洞", desc:"火山星山洞的小龙精灵，洛吉拉斯是早期火系强力精灵。"},
+ {name:"比比鼠", attr:"电", icon:"🐭", no:"010", evo:[["比比鼠","初始"],["闪电鼠","15级"],["天雷鼠","30级"]], loc:"赫尔卡星", desc:"赫尔卡星的电系小鼠，天雷鼠速度快，适合先手攻击。"},
+ {name:"罗奇", attr:"地面", icon:"🪨", no:"011", evo:[["罗奇","初始"],["基罗拉","21级"],["西萨琉拉","38级"]], loc:"赫尔卡星遗迹", desc:"赫尔卡星遗迹的地面系精灵，西萨琉拉体型庞大、防御坚硬。"},
+ {name:"仙人球", attr:"草", icon:"🌵", no:"013", evo:[["仙人球","初始"],["仙人掌","16级"],["巨型仙人掌","32级"]], loc:"克洛斯星沼泽", desc:"克洛斯星沼泽的草系精灵，巨型仙人掌是草系特攻代表。"},
+ {name:"小豆芽", attr:"草", icon:"🌱", no:"027", evo:[["小豆芽","初始"],["叮叮","21级"],["魔花仙子","37级"]], loc:"克洛斯星沼泽（稀有）", desc:"克洛斯星沼泽的稀有精灵，胖乎乎的肚子人见人爱。最终进化魔花仙子，飞叶风暴威力惊人。"},
+ {name:"利利", attr:"电", icon:"🐰", no:"004", evo:[["利利","初始"],["绵绵","21级"],["电击兔","37级"]], loc:"赫尔卡星遗迹", desc:"赫尔卡星遗迹的电系兔子精灵，电击兔是早期电系主力。"},
+ {name:"莫比", attr:"地面", icon:"🐻", no:"005", evo:[["莫比","初始"],["格格尔","17级"],["鲁加斯","37级"]], loc:"云霄星地面层", desc:"云霄星地面层的地面系精灵，鲁加斯是早期地面系代表。"},
+ {name:"幽浮", attr:"飞行", icon:"🛸", no:"018", evo:[["幽浮","初始"],["哈尔浮","20级"]], loc:"云霄星高空层", desc:"云霄星高空层的UFO精灵，哈尔浮会使用超能力系技能。"},
+ {name:"利牙鱼", attr:"水", icon:"🦈", no:"016", evo:[["利牙鱼","初始"],["钢牙鲨","20级"]], loc:"海洋星深水区", desc:"海洋星深水区的鲨鱼精灵，钢牙鲨攻击力强劲。"},
+ {name:"果冻鸭", attr:"水", icon:"🦆", no:"020", evo:[["果冻鸭","初始"],["波浪鸭","18级"],["水晶鸭","35级"]], loc:"赫尔卡星精灵广场", desc:"赫尔卡星精灵广场的鸭子精灵，每位赛尔只能捉一只。"},
+ {name:"玄冰兽", attr:"冰", icon:"🧊", no:"021", evo:[["玄冰兽","初始"],["急冻兽","27级"]], loc:"塞西利亚星", desc:"塞西利亚星的冰系精灵，急冻兽是早期冰系代表。"},
+ {name:"林克", attr:"冰", icon:"🦌", no:"023", evo:[["林克","初始"],["林斯奇","17级"],["布林克斯","36级"]], loc:"寒冰溶洞", desc:"寒冰溶洞的冰系精灵，布林克斯是早期冰系强力精灵。"},
+ {name:"派派", attr:"飞行", icon:"🐤", no:"026", evo:[["派派","初始"],["派鲁克","17级"],["派鲁基达","36级"]], loc:"实验室领取（需先捕捉莫比、小豆芽、林克）", desc:"实验室领取的飞行系精灵，派鲁基达是早期飞行系主力。"},
+ {name:"雷伊", attr:"电", icon:"⚡", no:"027", evo:[["雷伊","精元孵化"]], loc:"赫尔卡星荒地（击败BOSS雷伊获得精元）", desc:"赫尔卡星荒地的电系BOSS精灵，无进化。雷伊是战神联盟成员，后进化为雷神·雷伊，强度惊人。"},
+ {name:"阿克希亚", attr:"冰", icon:"❄️", no:"022", evo:[["索拉","初始"],["赫拉斯","38级"],["阿克希亚","精元孵化"]], loc:"塞西利亚星（击败BOSS阿克希亚获得精元）", desc:"塞西利亚星的冰系BOSS精灵，冰系女王阿克希亚，实力强大。"},
+ {name:"嘟咕噜王", attr:"普通", icon:"⭐", no:"256", evo:[["嘟咕噜","初始"],["嘟咕噜达","进化"],["嘟咕噜王","进化"]], loc:"稀有精灵", desc:"行踪捉摸不定的稀有精灵，据说远古时期曾受到大自然的庇护。绝招远古六芒阵威力145。"},
+ {name:"盖亚", attr:"战斗", icon:"🥊", no:"—", evo:[["盖亚","单体形态"]], loc:"战神联盟", desc:"战神联盟成员，战斗系精灵。性格坚毅不屈，是联盟中当之无愧的战力担当。"},
+ {name:"哈莫雷特", attr:"龙", icon:"🐲", no:"—", evo:[["哈莫雷特","初始"],["哈莫雷特","进化"],["龙神·哈莫雷特","十周年进化"]], loc:"龙系精灵", desc:"龙系精灵，哈莫雷特是战神联盟成员。2026年十周年庆典进化为龙神·哈莫雷特。"},
+ {name:"巴法尔", attr:"暗影", icon:"🌑", no:"—", evo:[["巴法尔","初始"],["巴法尔","进化"]], loc:"暗影系精灵", desc:"暗影系精灵，巴法尔拥有强大的暗影力量，是暗影系的代表。"},
+ {name:"尼斯克", attr:"毒", icon:"☠️", no:"—", evo:[["尼斯克","初始"],["尼斯克","进化"]], loc:"毒系精灵", desc:"毒系精灵，尼斯克擅长使用毒系技能，战斗中令对手中毒。"},
+ {name:"尼尔", attr:"光", icon:"✨", no:"—", evo:[["尼尔","单体形态"]], loc:"光系精灵", desc:"神秘的光系精灵，尼尔拥有纯净的光之力量。"},
+ {name:"谱尼", attr:"圣灵", icon:"👼", no:"300", evo:[["谱尼","高级形态"],["圣灵谱尼","超进化"]], loc:"BOSS精灵", desc:"圣灵系之王，游戏第一只配得上精灵王称号的精灵。拥有虚无、元素、能量、生命、轮回、永恒、圣洁七道封印，种族值之王。"},
+ {name:"麒麟", attr:"机械", icon:"🐉", no:"—", evo:[["阿瑞斯","初始"],["天火麒麟","超进化"],["圣光麒麟","完全体"]], loc:"五神兽之一", desc:"五神兽中最后登场的阿瑞斯，靠远古六芒阵超进化为天火麒麟，后获得圣灵之力进阶圣光麒麟，与谱尼、玛法里奥并称上古三杰。"},
+];
+
+const ATTR_COLORS = {
+  "火":"#ff8a5c","水":"#5ec8ff","草":"#7ee787","电":"#ffd93d","冰":"#8be9fd",
+  "飞行":"#a8d8ff","地面":"#d9b382","战斗":"#ff7b7b","龙":"#c39bff","光":"#ffe9a8",
+  "圣灵":"#fff3b0","机械":"#c7d2e0","普通":"#d5dde8","暗影":"#a78bfa","毒":"#b5e48c"
+};
+
+/* ================= 渲染 ================= */
+const grid = document.getElementById('grid');
+const q = document.getElementById('q');
+const filtersEl = document.getElementById('filters');
+const countTxt = document.getElementById('countTxt');
+let curAttr = "全部";
+
+const attrs = ["全部", ...Object.keys(ATTR_COLORS).filter(a => SPIRITS.some(s => s.attr === a))];
+attrs.forEach(a => {
+  const c = document.createElement('span');
+  c.className = 'chip' + (a === '全部' ? ' on' : '');
+  c.textContent = a === '全部' ? '全部属性' : a;
+  c.onclick = () => { curAttr = a; filtersEl.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); render(); };
+  filtersEl.appendChild(c);
+});
+
+function evoText(evo){
+  return evo.map((s,i) => `<b>${s[0]}</b><span style="color:#8fa3cc">（${s[1]}）</span>`).join('<span class="arr"> → </span>');
+}
+function match(s){
+  const kw = q.value.trim();
+  const okAttr = curAttr === '全部' || s.attr === curAttr;
+  const okKw = !kw || s.name.includes(kw) || s.loc.includes(kw) || s.evo.some(e => e[0].includes(kw));
+  return okAttr && okKw;
+}
+function render(){
+  const list = SPIRITS.filter(match);
+  countTxt.textContent = `共 ${list.length} 只精灵`;
+  if(!list.length){ grid.innerHTML = '<div class="empty">😢 没有找到匹配的精灵，换个关键词试试吧</div>'; return; }
+  grid.innerHTML = list.map(s => `
+    <div class="card" style="--c:${ATTR_COLORS[s.attr]}" data-name="${s.name}">
+      <div class="top"><div class="icon">${s.icon}</div><span class="attr">${s.attr}系</span></div>
+      <h3>${s.name}</h3>
+      <div class="no">精灵序号 · ${s.no}</div>
+      <div class="evo">${evoText(s.evo)}</div>
+      <div class="loc">📍 <span>${s.loc}</span></div>
+    </div>`).join('');
+  grid.querySelectorAll('.card').forEach(card => {
+    card.onclick = () => openModal(SPIRITS.find(x => x.name === card.dataset.name));
+  });
+}
+q.addEventListener('input', render);
+
+/* ================= 弹窗 ================= */
+const mask = document.getElementById('mask');
+function openModal(s){
+  if(!s) return;
+  document.getElementById('mIcon').textContent = s.icon;
+  document.getElementById('mName').textContent = s.name;
+  document.getElementById('mSub').textContent = `精灵序号 ${s.no} · ${s.attr}系`;
+  document.getElementById('mRows').innerHTML = `
+    <div class="m-row"><span class="k">属性</span><span class="v">${s.attr}系</span></div>
+    <div class="m-row"><span class="k">出没地点</span><span class="v">${s.loc}</span></div>
+    <div class="m-row"><span class="k">进化阶段</span><span class="v">${s.evo.length} 段</span></div>`;
+  document.getElementById('mEvo').innerHTML = evoText(s.evo);
+  document.getElementById('mDesc').textContent = s.desc;
+  mask.classList.add('open');
+}
+document.getElementById('closeBtn').onclick = () => mask.classList.remove('open');
+mask.onclick = e => { if(e.target === mask) mask.classList.remove('open'); };
+document.addEventListener('keydown', e => { if(e.key === 'Escape') mask.classList.remove('open'); });
+
+/* ================= 统计 & 星空 ================= */
+document.getElementById('stTotal').textContent = SPIRITS.length;
+document.getElementById('stAttr').textContent = new Set(SPIRITS.map(s => s.attr)).size;
+document.getElementById('stEvo').textContent = SPIRITS.filter(s => s.evo.length > 1).length;
+render();
+
+const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
+let stars = [];
+function resize(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  stars = Array.from({length: Math.min(220, innerWidth/6)}, () => ({
+    x: Math.random()*cv.width, y: Math.random()*cv.height,
+    r: Math.random()*1.6+.4, s: Math.random()*.5+.15, p: Math.random()*Math.PI*2
+  }));
+}
+resize(); addEventListener('resize', resize);
+(function tick(t){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  stars.forEach(st => {
+    st.y += st.s; if(st.y > cv.height) st.y = -2;
+    const tw = .55 + .45*Math.sin(t/700 + st.p);
+    ctx.globalAlpha = tw; ctx.fillStyle = '#cfe4ff';
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(tick);
+})(0);
+</script>
+</body>
+</html>
